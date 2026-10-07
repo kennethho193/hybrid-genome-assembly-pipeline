@@ -86,7 +86,7 @@ workflow {
     //   - You write this module yourself in modules/prokka/main.nf
     //   - Input: a single genome FASTA (Path), just like BUSCO and QUAST
     //   - Hint: which process above produced the *polished* assembly?
-    // prokka_ch = PROKKA( ??? )
+    prokka_ch = PROKKA(pilon_ch)
 
 
 
@@ -94,7 +94,7 @@ workflow {
     //   - Input: one genome FASTA (Path)
     //   - Output: a directory named BUSCO_<genome basename>, which BUSCO_PLOT
     //     will need at the end
-    // busco_ch = BUSCO( ??? )
+    busco_ch = BUSCO(pilon_ch)
 
 
     // Download the canonical reference genome 
@@ -103,13 +103,13 @@ workflow {
     //   - Output: the reference genome .fna file
     //   - You only download the reference once; the same output can be
     //     passed to both QUAST calls below
-    // ref_ch = NCBI_DATASETS( ??? )
+    ref_ch = NCBI_DATASETS("${params.ref_genome}")
 
 
     // Run QUAST comparing the final assembly with the reference genome
     //   - Two inputs, in this order: (genome, ref_genome)
     //   - genome should be the *polished* assembly
-    // quast_ch = QUAST( ???, ??? )
+    quast_ch = QUAST(pilon_ch, ref_ch)
 
 
     // Run QUAST on the unpolished assembly
@@ -117,12 +117,12 @@ workflow {
     //     lets you call it twice (a process can only be called once per name)
     //   - genome should be the *unpolished* assembly: which process produced
     //     the assembly before Pilon polished it?
-    // quast_unpolished_ch = QUAST_UNPOLISHED( ???, ??? )
+    quast_unpolished_ch = QUAST_UNPOLISHED(assembly_ch, ref_ch)
 
 
     // Run BUSCO PLOT on the BUSCO output
     //   - Input: the BUSCO results directory (a Path)
-    // busco_plot_ch = BUSCO_PLOT( ??? )
+    busco_plot_ch = BUSCO_PLOT(busco_ch)
 
 
     publish:
