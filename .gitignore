@@ -1,0 +1,10 @@
+work/
+results/
+.nextflow*
+*.fastq
+*.fq
+*.gz
+*.fna
+*.fasta
+*.bam
+*.bai
